@@ -48,7 +48,7 @@ mod inner {
         static SETUP_TRACE: Once = Once::new();
 
         SETUP_TRACE.call_once(|| {
-            // set up tracing for loom.
+            
             const LOOM_LOG: &str = "LOOM_LOG";
 
             struct TracebufWriter;
@@ -90,7 +90,7 @@ mod inner {
 
             let default_hook = std::panic::take_hook();
             std::panic::set_hook(Box::new(move |panic| {
-                // try to print the trace buffer.
+                
                 TRACE_BUF
                     .try_with(|buf| {
                         if let Ok(mut buf) = buf.try_borrow_mut() {
@@ -102,13 +102,10 @@ mod inner {
                     })
                     .unwrap_or_else(|e| eprintln!("trace buf already torn down: {}", e));
 
-                // let the default panic hook do the rest...
                 default_hook(panic);
             }))
         });
 
-        // wrap the loom model with `catch_unwind` to avoid potentially losing
-        // test output on double panics.
         let current_iteration = std::sync::Arc::new(AtomicUsize::new(1));
         let iteration = current_iteration.clone();
         let test_name = match std::thread::current().name() {
@@ -123,13 +120,10 @@ mod inner {
             ));
 
             model();
-            // if this iteration succeeded, clear the buffer for the
-            // next iteration...
+            
             TRACE_BUF.with(|buf| buf.borrow_mut().clear());
         });
 
-        // Only print iterations on test completion in nocapture mode; otherwise
-        // they'll just get all mangled.
         if IS_NOCAPTURE.load(Ordering::Relaxed) {
             print!("({} iterations) ", iteration.load(Ordering::Relaxed));
         }
@@ -144,32 +138,26 @@ mod inner {
         #![allow(dead_code)]
         use loom::alloc;
         use std::fmt;
-        /// Track allocations, detecting leaks
-        ///
-        /// This is a version of `loom::alloc::Track` that adds a missing
-        /// `Default` impl.
+        
         pub struct Track<T>(alloc::Track<T>);
 
         impl<T> Track<T> {
-            /// Track a value for leaks
+            
             #[inline(always)]
             pub fn new(value: T) -> Track<T> {
                 Track(alloc::Track::new(value))
             }
 
-            /// Get a reference to the value
             #[inline(always)]
             pub fn get_ref(&self) -> &T {
                 self.0.get_ref()
             }
 
-            /// Get a mutable reference to the value
             #[inline(always)]
             pub fn get_mut(&mut self) -> &mut T {
                 self.0.get_mut()
             }
 
-            /// Stop tracking the value for leaks
             #[inline(always)]
             pub fn into_inner(self) -> T {
                 self.0.into_inner()
@@ -218,11 +206,7 @@ mod inner {
 
     pub(crate) mod hint {
         #[inline(always)]
-        pub(crate) fn spin_loop() {
-            // MSRV: std::hint::spin_loop() stabilized in 1.49.0
-            #[allow(deprecated)]
-            super::atomic::spin_loop_hint()
-        }
+        pub(crate) fn spin_loop() { panic!("STUB: not implemented") }
     }
 
     pub(crate) mod cell {
@@ -238,85 +222,60 @@ mod inner {
             pub fn with<F, R>(&self, f: F) -> R
             where
                 F: FnOnce(*const T) -> R,
-            {
-                f(self.0.get())
-            }
+            { panic!("STUB: not implemented") }
 
             #[inline(always)]
             pub fn with_mut<F, R>(&self, f: F) -> R
             where
                 F: FnOnce(*mut T) -> R,
-            {
-                f(self.0.get())
-            }
+            { panic!("STUB: not implemented") }
 
             #[inline(always)]
-            pub(crate) fn get_mut(&self) -> MutPtr<T> {
-                MutPtr(self.0.get())
-            }
+            pub(crate) fn get_mut(&self) -> MutPtr<T> { panic!("STUB: not implemented") }
         }
 
         #[derive(Debug)]
         pub(crate) struct MutPtr<T: ?Sized>(*mut T);
 
         impl<T: ?Sized> MutPtr<T> {
-            // Clippy knows that it's Bad and Wrong to construct a mutable reference
-            // from an immutable one...but this function is intended to simulate a raw
-            // pointer, so we have to do that here.
+            
             #[allow(clippy::mut_from_ref)]
             #[inline(always)]
-            pub(crate) unsafe fn deref(&self) -> &mut T {
-                &mut *self.0
-            }
+            pub(crate) unsafe fn deref(&self) -> &mut T { panic!("STUB: not implemented") }
 
             #[inline(always)]
             pub fn with<F, R>(&self, f: F) -> R
             where
                 F: FnOnce(*mut T) -> R,
-            {
-                f(self.0)
-            }
+            { panic!("STUB: not implemented") }
         }
     }
     pub(crate) mod alloc {
-        /// Track allocations, detecting leaks
+        
         #[derive(Debug, Default)]
         pub struct Track<T> {
             value: T,
         }
 
         impl<T> Track<T> {
-            /// Track a value for leaks
+            
             #[inline(always)]
-            pub fn new(value: T) -> Track<T> {
-                Track { value }
-            }
+            pub fn new(value: T) -> Track<T> { panic!("STUB: not implemented") }
 
-            /// Get a reference to the value
             #[inline(always)]
-            pub fn get_ref(&self) -> &T {
-                &self.value
-            }
+            pub fn get_ref(&self) -> &T { panic!("STUB: not implemented") }
 
-            /// Get a mutable reference to the value
             #[inline(always)]
-            pub fn get_mut(&mut self) -> &mut T {
-                &mut self.value
-            }
+            pub fn get_mut(&mut self) -> &mut T { panic!("STUB: not implemented") }
 
-            /// Stop tracking the value for leaks
             #[inline(always)]
-            pub fn into_inner(self) -> T {
-                self.value
-            }
+            pub fn into_inner(self) -> T { panic!("STUB: not implemented") }
         }
     }
 
     #[cfg(feature = "std")]
-    pub(crate) fn traceln(args: std::fmt::Arguments) {
-        eprintln!("{}", args);
-    }
+    pub(crate) fn traceln(args: std::fmt::Arguments) { panic!("STUB: not implemented") }
 
     #[cfg(not(feature = "std"))]
-    pub(crate) fn traceln(_: core::fmt::Arguments) {}
+    pub(crate) fn traceln(_: core::fmt::Arguments) { panic!("STUB: not implemented") }
 }

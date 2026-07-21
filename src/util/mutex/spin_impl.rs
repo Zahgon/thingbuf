@@ -37,68 +37,32 @@ impl<T> Mutex<T> {
     }
 
     #[inline]
-    pub(crate) fn lock(&self) -> MutexGuard<'_, T> {
-        test_println!("locking {}...", core::any::type_name::<T>());
-        let mut backoff = Backoff::new();
-        while test_dbg!(self.locked.compare_exchange(false, true, AcqRel, Acquire)).is_err() {
-            while self.locked.load(Relaxed) {
-                backoff.spin_yield();
-            }
-        }
-
-        test_println!("-> locked {}!", core::any::type_name::<T>());
-        MutexGuard {
-            locked: &self.locked,
-            data: self.data.get_mut(),
-        }
-    }
+    pub(crate) fn lock(&self) -> MutexGuard<'_, T> { panic!("STUB: not implemented") }
 }
 
 impl<T> MutexGuard<'_, T> {
-    // this is factored out into its own function so that the debug impl is a
-    // little easier lol
+    
     #[inline]
-    fn get_ref(&self) -> &T {
-        unsafe {
-            // Safety: the mutex is locked, so we cannot create a concurrent
-            // mutable access, and we have a borrow on the lock's state boolean,
-            // so it will not be dropped while the guard exists.
-            &*self.data.deref()
-        }
-    }
+    fn get_ref(&self) -> &T { panic!("STUB: not implemented") }
 }
 
 impl<T> ops::Deref for MutexGuard<'_, T> {
     type Target = T;
     #[inline]
-    fn deref(&self) -> &T {
-        self.get_ref()
-    }
+    fn deref(&self) -> &T { panic!("STUB: not implemented") }
 }
 
 impl<T> ops::DerefMut for MutexGuard<'_, T> {
     #[inline]
-    fn deref_mut(&mut self) -> &mut T {
-        unsafe {
-            // Safety: the mutex is locked, so we cannot create a concurrent
-            // mutable access, and we have a borrow on the lock's state boolean,
-            // so it will not be dropped while the guard exists.
-            &mut *self.data.deref()
-        }
-    }
+    fn deref_mut(&mut self) -> &mut T { panic!("STUB: not implemented") }
 }
 
 impl<T> Drop for MutexGuard<'_, T> {
-    fn drop(&mut self) {
-        test_dbg!(self.locked.store(false, Release));
-        test_println!("unlocked!");
-    }
+    fn drop(&mut self) { panic!("STUB: not implemented") }
 }
 
 impl<T: fmt::Debug> fmt::Debug for MutexGuard<'_, T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.get_ref().fmt(f)
-    }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 unsafe impl<T: Send> Send for Mutex<T> {}

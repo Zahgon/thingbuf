@@ -2,8 +2,7 @@ macro_rules! test_println {
     ($($arg:tt)*) => {
         #[cfg(all(feature = "std", any(thingbuf_trace, test)))]
         if crate::util::panic::panicking() {
-            // getting the thread ID while panicking doesn't seem to play super nicely with loom's
-            // mock lazy_static...
+            
             println!("[PANIC {:>30}:{:<3}] {}", file!(), line!(), format_args!($($arg)*))
         } else {
             crate::loom::traceln(format_args!(

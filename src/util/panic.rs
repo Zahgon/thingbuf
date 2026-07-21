@@ -3,9 +3,7 @@ pub(crate) use core::panic::*;
 
 #[cfg(feature = "std")]
 mod inner {
-    pub(crate) fn panicking() -> bool {
-        std::thread::panicking()
-    }
+    pub(crate) fn panicking() -> bool { panic!("STUB: not implemented") }
 
     pub use std::panic::{catch_unwind, resume_unwind};
 }
@@ -13,15 +11,9 @@ mod inner {
 #[cfg(not(feature = "std"))]
 mod inner {
     use super::*;
-    pub(crate) fn panicking() -> bool {
-        false
-    }
+    pub(crate) fn panicking() -> bool { panic!("STUB: not implemented") }
 
-    pub(crate) fn catch_unwind<F: FnOnce() -> R + UnwindSafe, R>(f: F) -> Result<R, ()> {
-        Ok(f())
-    }
+    pub(crate) fn catch_unwind<F: FnOnce() -> R + UnwindSafe, R>(f: F) -> Result<R, ()> { panic!("STUB: not implemented") }
 
-    pub(crate) fn resume_unwind(_: ()) -> ! {
-        unreachable_unchecked!("code compiled with no_std cannot unwind!")
-    }
+    pub(crate) fn resume_unwind(_: ()) -> ! { panic!("STUB: not implemented") }
 }
